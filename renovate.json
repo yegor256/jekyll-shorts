@@ -1,5 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "automerge": true,
   "extends": [
     "config:base"
   ],
@@ -7,6 +8,20 @@
     "jekyll-tests/jekyll-3/Gemfile",
     "jekyll-tests/jekyll-4/Gemfile"
   ],
-  "automerge": true,
+  "packageRules": [
+    {
+      "allowedVersions": "<4.1",
+      "description": "Keep Codecov on Ruby 4.0 until EventMachine supports Ruby 4.1",
+      "matchFileNames": [
+        ".github/workflows/codecov.yml"
+      ],
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchPackageNames": [
+        "ruby"
+      ]
+    }
+  ],
   "platformAutomerge": false
 }
