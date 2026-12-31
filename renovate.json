@@ -7,6 +7,15 @@
     "jekyll-tests/jekyll-3/Gemfile",
     "jekyll-tests/jekyll-4/Gemfile"
   ],
+  "packageRules": [
+    {
+      "description": "Keep Codecov on Ruby 4.0 until EventMachine supports Ruby 4.1",
+      "matchManagers": ["github-actions"],
+      "matchFileNames": [".github/workflows/codecov.yml"],
+      "matchPackageNames": ["ruby"],
+      "allowedVersions": "<4.1"
+    }
+  ],
   "automerge": true,
   "platformAutomerge": false
 }
