@@ -63,7 +63,9 @@ class JekyllShorts::Generator < Jekyll::Generator
 
     def write(_dest)
       FileUtils.mkdir_p(File.dirname(path))
-      re = "#{@site.config['url']}#{@long}"
+      base = @site.config['baseurl'].to_s.chomp('/')
+      base = "/#{base}" unless base.empty? || base.start_with?('/')
+      re = "#{@site.config['url'].to_s.chomp('/')}#{base}#{@long}"
       html = [
         '<!DOCTYPE html>',
         '<html lang="en-US">',
