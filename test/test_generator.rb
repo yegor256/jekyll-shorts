@@ -31,6 +31,46 @@ class JekyllShorts::GeneratorTest < Minitest::Test
     end
   end
 
+  def test_redirect_uses_the_site_baseurl
+    {
+      ['https://example.com', '/blog'] => 'https://example.com/blog/hello.html',
+      ['https://example.com/', '/blog/'] => 'https://example.com/blog/hello.html',
+      ['https://example.com', 'blog'] => 'https://example.com/blog/hello.html',
+      ['https://example.com', ''] => 'https://example.com/hello.html',
+      ['https://example.com/', '/'] => 'https://example.com/hello.html',
+      ['https://example.com', nil] => 'https://example.com/hello.html'
+    }.each do |(url, base), expected|
+      Dir.mktmpdir do |home|
+        posts = File.join(home, '_posts')
+        FileUtils.mkdir_p(posts)
+        File.write(
+          File.join(posts, '2023-01-01-hello.md'),
+          "---\ntitle: Hello\npermalink: /hello.html\n---\n\nHello, world!"
+        )
+        site = Jekyll::Site.new(
+          Jekyll.configuration(
+            'source' => home,
+            'destination' => File.join(home, '_site'),
+            'url' => url,
+            'baseurl' => base,
+            'shorts' => { 'permalink' => ':year:month:day.html' },
+            'quiet' => true
+          )
+        )
+        site.process
+        html = File.read(File.join(site.dest, '230101.html'))
+        targets = [
+          "<link rel='canonical' href='#{expected}'>",
+          "<script>location='#{expected}'</script>",
+          "<meta http-equiv='refresh' content='0; url=#{expected}'>",
+          "<a href='#{expected}'>"
+        ]
+
+        assert_empty(targets.reject { |target| html.include?(target) }, "Baseurl: #{base.inspect}")
+      end
+    end
+  end
+
   def test_two_similar_posts
     Dir.mktmpdir do |home|
       first = File.join(home, '2023-01-01-first.md')
